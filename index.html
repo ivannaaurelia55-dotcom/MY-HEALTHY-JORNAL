@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MY HEALTHY JORNAL</title>
+  <style>
+    :root {
+      --primary: #4a90e2;
+      --primary-dark: #357abd;
+      --success: #27ae60;
+      --warning: #e67e22;
+      --danger: #c0392b;
+      --gray: #f8f9fa;
+      --light-gray: #e9ecef;
+      --dark: #2c3e50;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --glow: rgba(74,144,226,0.4);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: var(--dark);
+      line-height: 1.8;
+      position: relative;
+      overflow-x: hidden;
+    }
+    header {
+      background: rgba(30, 58, 98, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: white;
+      padding: 5.5rem 1rem;
+      text-align: center;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+      animation: fadeIn 1.2s ease-out;
+      position: relative;
+      border-bottom: 1px solid rgba(100, 150, 255, 0.15);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; position: relative; z-index: 5; }
+    .card {
+      background: rgba(255,255,255,0.90);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 3rem 2.5rem;
+      margin-bottom: 3rem;
+      animation: cardFade 0.8s ease-out;
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(100, 150, 255, 0.12);
+    }
+    @keyframes cardFade {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .motivasi {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, rgba(232,240,254,0.85), rgba(212,228,247,0.85));
+      border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(74,144,226,0.15);
+    }
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+      justify-content: center;
+      margin: 4rem 0 3rem;
+    }
+    .btn {
+      background: linear-gradient(135deg, #4a90e2, #357abd);
+      color: white;
+      border: none;
+      padding: 18px 60px;
+      border-radius: 50px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: 0 8px 25px var(--glow);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 15px 35px var(--glow);
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: -100%;
+      width: 200%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: 0.7s;
+    }
+    .btn:hover::before { left: 100%; }
+    .user-info {
+      background: linear-gradient(135deg, rgba(240,247,255,0.9), rgba(227,242,253,0.9));
+      border-radius: 16px;
+      padding: 2.5rem;
+      margin-bottom: 3rem;
+      text-align: center;
+    }
+    .progress-bar {
+      height: 18px;
+      background: #e9ecef;
+      border-radius: 9px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(to right, var(--success), #2ecc71);
+      transition: width 1s ease;
+    }
+    h3 { margin: 2.5rem 0 1.5rem; font-size: 1.8rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2.5rem 0;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #dee2e6;
+      padding: 14px;
+      text-align: center;
+    }
+    th { background: var(--light-gray); font-weight: 600; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    input, textarea, select {
+      width: 100%;
+      padding: 14px;
+      margin: 1rem 0;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+    input[type="checkbox"] {
+      width: auto;
+      transform: scale(1.5);
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--glow);
+    }
+    textarea { min-height: 100px; }
+    .hidden { display: none !important; }
+    .page { display: none; position: relative; }
+    .page.active { display: block; }
+    .rain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .rain {
+      position: absolute;
+      width: 1.8px;
+      height: 90px;
+      background: linear-gradient(transparent, rgba(210, 230, 255, 0.85));
+      box-shadow: 0 0 8px rgba(255,255,255,0.45);
+      animation: rainFall linear infinite;
+    }
+    @keyframes rainFall {
+      0% { transform: translateY(-100vh); }
+      100% { transform: translateY(100vh); }
+    }
+    .kebiasaan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+    .kebiasaan-item {
+      background: rgba(245, 248, 255, 0.94);
+      padding: 1.5rem;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      font-size: 1.1rem;
+      font-weight: 600;
+      transition: transform 0.3s;
+      border: 1px solid rgba(74, 144, 226, 0.2);
+    }
+    .kebiasaan-item:hover {
+      transform: translateY(-5px);
+    }
+    .logout-container {
+      position: fixed;
+      top: 1.5rem;
+      right: 2rem;
+      z-index: 999;
+    }
+    .btn-logout {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      padding: 0.9rem 2.2rem;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+      border: none;
+      border-radius: 50px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-logout:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(231, 76, 60, 0.55);
+    }
+    @media (max-width: 768px) {
+      .action-buttons { flex-direction: column; }
+      .btn { width: 100%; padding: 18px; font-size: 1.1rem; }
+      .card { padding: 2.5rem 1.5rem; }
+      header { padding: 4.5rem 1rem; }
+      .logout-container { top: 1rem; right: 1rem; }
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(to bottom,
+        rgba(20, 40, 80, 0.45) 0%,
+        rgba(20, 40, 80, 0.25) 40%,
+        transparent 70%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* === TAMBAHAN HIASAN PREMIUM & TRANSPARAN === */
+    body {
+      background-attachment: fixed;
+      background-position: center 25%;
+      background-size: cover;
+    }
+    body::before {
+      background: linear-gradient(to bottom,
+        rgba(20, 45, 90, 0.62) 0%,
+        rgba(20, 45, 90, 0.48) 30%,
+        rgba(20, 45, 90, 0.32) 50%,
+        rgba(20, 45, 90, 0.15) 70%,
+        transparent 92%);
+    }
+    .card {
+      background: rgba(255,255,255,0.25) !important;
+      border: 1px solid rgba(110, 180, 255, 0.25);
+      box-shadow: 0 14px 45px rgba(0,0,0,0.18),
+                  inset 0 0 0 1px rgba(255,255,255,0.25);
+      backdrop-filter: blur(16px);
+    }
+    .motivasi {
+      background: rgba(240,248,255,0.22) !important;
+      border: 1px solid rgba(90, 170, 255, 0.18);
+      box-shadow: 0 14px 45px rgba(74,144,226,0.20);
+    }
+    .user-info {
+      background: rgba(248,252,255,0.22) !important;
+      border: 1px solid rgba(110,185,255,0.18);
+      box-shadow: 0 10px 35px rgba(74,144,226,0.20);
+    }
+    #login .card {
+      background: rgba(255,255,255,0.22) !important;
+      border: 1px solid rgba(90,180,255,0.25);
+      box-shadow: 0 18px 55px rgba(0,0,0,0.25);
+      backdrop-filter: blur(18px);
+    }
+    header {
+      background: rgba(25, 55, 110, 0.32) !important;
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border-bottom: 1px solid rgba(100, 170, 255, 0.18);
+      box-shadow: 0 8px 35px rgba(0,0,0,0.15);
+    }
+    header h1,
+    header p {
+      text-shadow: 0 2px 16px rgba(0,0,0,0.8) !important;
+    }
+    .logout-container .btn-logout {
+      background: rgba(231, 76, 60, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.22);
+    }
+    .logout-container .btn-logout:hover {
+      background: rgba(231, 76, 60, 0.85);
+    }
+    /* === EFEK LATAR BENING TOTAL + TULISAN PUTIH CERAH === */
+    .card,
+    #login .card,
+    #home .card,
+    #jurnal .card,
+    #history .card,
+    .motivasi,
+    .user-info {
+      background: transparent !important;
+      background-color: rgba(0, 0, 0, 0.08) !important;
+      backdrop-filter: blur(20px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.15) !important;
+      box-shadow: 0 8px 35px rgba(0, 0, 0, 0.3) !important;
+    }
+    input, textarea, select {
+      background: rgba(255, 255, 255, 0.08) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.35) !important;
+      backdrop-filter: blur(10px);
+    }
+    input::placeholder, textarea::placeholder {
+      color: rgba(255, 255, 255, 0.80) !important;
+    }
+    label, h1, h2, h3, p, strong, span, div, button, th, td {
+      color: #ffffff !important;
+      text-shadow:
+        0 0 10px rgba(0,0,0,0.9),
+        0 0 6px rgba(0,0,0,0.8),
+        0 0 3px rgba(0,0,0,1) !important;
+    }
+    table {
+      background: transparent !important;
+      border-color: rgba(255, 255, 255, 0.20) !important;
+    }
+    .btn, .btn-logout {
+      color: #ffffff !important;
+      text-shadow: 0 0 8px rgba(0,0,0,0.8) !important;
+    }
+    * {
+      background: transparent !important;
+    }
+    /* === ANIMASI HUJAN KENA KACA === */
+    .rain-drop {
+      position: absolute;
+      width: 2px;
+      height: 50px;
+      background: linear-gradient(transparent, rgba(255,255,255,0.7));
+      box-shadow: 0 0 10px rgba(255,255,255,0.5);
+      opacity: 0.6;
+      pointer-events: none;
+      animation: dropFall 1.5s linear infinite;
+      border-radius: 50%;
+      transform: rotate(15deg);
+    }
+    @keyframes dropFall {
+      0% { transform: translateY(-100vh) rotate(15deg); opacity: 0; }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.8; }
+      100% { transform: translateY(100vh) rotate(15deg); opacity: 0; }
+    }
+    .rain-drop::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      top: -5px;
+      left: -4px;
+      animation: ripple 2s infinite;
+      opacity: 0;
+    }
+    @keyframes ripple {
+      0% { transform: scale(0); opacity: 0.6; }
+      50% { transform: scale(1.5); opacity: 0.3; }
+      100% { transform: scale(3); opacity: 0; }
+    }
+    .rain-overlay::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 20%, rgba(0,0,0,0.05) 100%);
+      pointer-events: none;
+    }
+
+    /* NAVBAR ATAS UNTUK HALAMAN RIWAYAT (tidak sticky) */
+    .history-nav {
+      background: rgba(30, 58, 98, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 1.2rem;
+      margin: 1rem auto 2.5rem;
+      max-width: 800px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.15);
+      text-align: center;
+    }
+
+    .history-nav .btn {
+      min-width: 220px;
+      padding: 16px 40px;
+      font-size: 1.1rem;
+      margin: 0 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .history-nav {
+        padding: 1rem;
+        margin: 0.5rem auto 2rem;
+      }
+      .history-nav .btn {
+        min-width: 100%;
+        margin: 0.6rem 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="rain-overlay" id="rainContainer"></div>
+  <audio id="rainSound" loop volume="0.35">
+    <source src="https://www.soundjay.com/nature/sounds/rain-07.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+  <!-- HALAMAN LOGIN -->
+  <div id="login" class="page active">
+    <div class="container">
+      <div class="card" style="max-width:480px; margin:6rem auto 4rem; text-align:center;">
+        <h2>Jurnal G7KAIH</h2>
+        <div style="margin:2rem 0 2.5rem;">
+          <strong>Mulai hari dengan kebiasaan baik!</strong><br>
+          Catat 7 kebiasaan terbaikmu setiap hari dan jadilah versi terbaik dirimu. Yuk masuk sekarang!
+        </div>
+        <input type="text" id="username" placeholder="Username (misal: nama kamu)">
+        <input type="password" id="password" placeholder="Password">
+        <button class="btn" onclick="handleLogin()">Masuk</button>
+      </div>
+    </div>
+  </div>
+  <!-- HALAMAN HOME -->
+  <div id="home" class="page">
+    <div class="logout-container">
+      <button class="btn btn-logout" onclick="handleLogout()">Keluar</button>
+    </div>
+    <header>
+      <div class="container">
+        <h1 id="welcomeTitle" style="font-size: 3.4rem; margin-bottom: 0.8rem; font-weight: 800;">
+          DAILY HEALTY JOURNA
+        </h1>
+        <p style="font-size: 1.5rem; max-width: 720px; margin: 0 auto;">
+          Satu hari penuh disiplin kecil<br>
+          membawa kamu lebih dekat ke versi terbaik dirimu
+        </p>
+      </div>
+    </header>
+    <div class="container">
+      <div class="card">
+        <div id="firstTimeSetup" class="hidden">
+          <h2 style="text-align:center; color:var(--primary); margin-bottom:2rem;">Ayo Mulai Perjalanan Hebatmu!</h2>
+          <div style="display:flex; gap:2rem; flex-wrap:wrap; margin:2.5rem 0;">
+            <div style="flex:1; min-width:240px">
+              <label>Nama Lengkap</label>
+              <input type="text" id="setupNama" required placeholder="Nama kamu">
+            </div>
+            <div style="flex:1; min-width:160px">
+              <label>Kelas</label>
+              <input type="text" id="setupKelas" required placeholder="contoh: VII A">
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <button class="btn" onclick="saveFirstData()">Mulai Sekarang</button>
+          </div>
+        </div>
+        <div id="userInfo" class="user-info hidden">
+          <h3 style="margin-top:0;">Halo, <span id="displayNama" style="color:var(--primary);"></span>!</h3>
+          <p style="font-size:1.1rem;">Kelas <span id="displayKelas"></span> • Siap jadi lebih baik hari ini?</p>
+        </div>
+        <div class="motivasi">
+          <h2 style="font-size:2.4rem; margin-bottom:1.2rem; color:var(--primary-dark);">
+            "7 Kebiasaan Kecil, 1 Masa Depan Besar"
+          </h2>
+          <p style="font-size:1.3rem; line-height:1.7;">
+            Mulai dari hari ini.<br>
+            Langkah kecil setiap hari adalah kunci menuju perubahan besar.<br>
+            <strong>Yuk wujudkan!</strong>
+          </p>
+        </div>
+        <div class="action-buttons">
+          <button class="btn" onclick="showPage('jurnal')">✍️ Isi Cerita Hari Ini</button>
+          <button class="btn" style="background:var(--success);" onclick="showPage('history')">📊 Lihat Perjalananmu</button>
+        </div>
+        <h3 style="text-align:center; color:var(--primary-dark);">7 Kebiasaan Hebat G7KAIH</h3>
+        <div class="kebiasaan-grid">
+          <div class="kebiasaan-item">🌅 Bangun Pagi</div>
+          <div class="kebiasaan-item">🙏 Beribadah</div>
+          <div class="kebiasaan-item">🏃 Berolahraga</div>
+          <div class="kebiasaan-item">🥗 Makan Sehat</div>
+          <div class="kebiasaan-item">📚 Gemar Belajar</div>
+          <div class="kebiasaan-item">🤝 Bermasyarakat</div>
+          <div class="kebiasaan-item">😴 Tidur Cepat</div>
+        </div>
+        <div id="lastEntry" class="hidden" style="margin-top:4rem;">
+          <h3 style="text-align:center; color:var(--success);">HARI HARI KEBELAKANG</h3>
+          <div id="lastSummary" style="margin:2rem 0; padding:1.8rem; border-radius:16px;"></div>
+          <div class="progress-bar"><div id="lastProgress" class="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- HALAMAN JURNAL -->
+  <div id="jurnal" class="page">
+    <header><h1>JEJAK HARI INI</h1></header>
+    <div class="container">
+      <div class="card">
+        <form id="jurnalForm">
+          <input type="hidden" id="hiddenNama">
+          <input type="hidden" id="hiddenKelas">
+          <div style="margin-bottom:3rem;">
+            <label>Tanggal</label>
+            <input type="date" id="inputTanggal" required>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kebiasaan</th>
+                <th>Selesai</th>
+                <th>Tidak selesai</th>
+                <th>Jam</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td><td>Bangun Pagi</td>
+                <td><input type="checkbox" name="bangun_pagi"></td>
+                <td><input type="checkbox" name="Tidak_selesai"></td>
+                <td><input type="time" name="jam_bangun"></td>
+                <td><textarea name="ket_bangun"></textarea></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Beribadah</td>
+                <td><input type="checkbox" name="ibadah"></td>
+                <td><input type="checkbox" name="Tidak_selesai"></td>
+                <td><input type="time" name="jam_ibadah"></td>
+                <td>
+                 
+                  <input type="text" name="lagu_ibadah" placeholder="Lagu yang didengar/dinyanyikan"><br>
+                  <input type="text" name="bacaan_ibadah" placeholder="Bacaan (ayat/surah/doa)"><br>
+                  <input type="text" name="tema_doa" placeholder="Tema doa hari ini">
+                </td>
+              </tr>
+              <tr>
+                <td>3</td><td>Berolahraga</td>
+                <td><input type="checkbox" name="olahraga"></td>
+                <td><input type="checkbox" name="Tidak_selesai"></td>
+                <td><input type="time" name="jam_olahraga"></td>
+                <td><textarea name="ket_olahraga"></textarea></td>
+              </tr>
+              <tr>
+                <td>4</td><td>Makan Sehat & Bergizi</td>
+                <td><input type="checkbox" name="makan_sehat"></td>
+                <td><input type="checkbox" name="Tidak_selesai"></td>
+                <td><input type="time" name="jam_makan"></td>
+                <td><textarea name="ket_makan"></textarea></td>
+              </tr>
+              <tr>
+                <td>5</td><td>Gemar Belajar</td>
+                <td><input type="checkbox" name="belajar"></td>
+                <td><input type="checkbox" name="Tidak_selesai"></td>
+                <td><input type="time" name="jam_belajar"></td>
+                <td><textarea name="ket_belajar"></textarea></td>
+              </tr>
+              <tr>
+                <td>6</td><td>Bermasyarakat</td>
+                <td><input type="checkbox" name="masyarakat"></td>
+                <td><input type="checkbox" name="Tidak_selesai"></td>
+                <td><input type="time" name="jam_masyarakat"></td>
+                <td><textarea name="ket_masyarakat"></textarea></td>
+              </tr>
+              <tr>
+                <td>7</td><td>Tidur Cepat</td>
+                <td><input type="checkbox" name="tidur_cepat"></td>
+                <td><input type="checkbox" name="Tidak_selesai"></td>
+                <td><input type="time" name="jam_tidur"></td>
+                <td><textarea name="ket_tidur"></textarea></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="text-align:center; margin-top:3.5rem;">
+            <button type="button" class="btn" onclick="showPage('home')">Kembali</button>
+            <button type="submit" class="btn">Kirim</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- HALAMAN RIWAYAT -->
+  <div id="history" class="page">
+    <header><h1>Riwayat Jurnal</h1></header>
+    <div class="container">
+      <div class="card">
+        <!-- Tombol di atas (tidak sticky) -->
+        <div class="history-nav">
+          <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; align-items: center;">
+            <button class="btn" onclick="showPage('home')">← Kembali ke Home</button>
+            <button class="btn" style="background: var(--danger);" onclick="clearHistory()">🗑️ Hapus Semua Riwayat</button>
+          </div>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const PASSWORD = "g7kaih";
+const habits = [
+  {name:"Bangun Pagi", check:"bangun_pagi", sebelum:"sebelum_jam_bangun", time:"jam_bangun", ket:"ket_bangun"},
+  {name:"Beribadah", check:"ibadah", sebelum:"sebelum_jam_ibadah", time:"jam_ibadah", ket:"ket_ibadah"},
+  {name:"Berolahraga", check:"olahraga", sebelum:"sebelum_jam_olahraga", time:"jam_olahraga", ket:"ket_olahraga"},
+  {name:"Makan Sehat & Bergizi", check:"makan_sehat", sebelum:"sebelum_jam_makan", time:"jam_makan", ket:"ket_makan"},
+  {name:"Gemar Belajar", check:"belajar", sebelum:"sebelum_jam_belajar", time:"jam_belajar", ket:"ket_belajar"},
+  {name:"Bermasyarakat", check:"masyarakat", sebelum:"sebelum_jam_masyarakat", time:"jam_masyarakat", ket:"ket_masyarakat"},
+  {name:"Tidur Cepat", check:"tidur_cepat", sebelum:"sebelum_jam_tidur", time:"jam_tidur", ket:"ket_tidur"}
+];
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'history') loadHistory();
+  if (id === 'jurnal') {
+    document.getElementById('inputTanggal').value = new Date().toISOString().split('T')[0];
+  }
+}
+
+function handleLogin() {
+  const pw = document.getElementById('password').value.trim();
+  if (pw !== PASSWORD) {
+    alert('Password salah!');
+    return;
+  }
+
+  const usernameInput = document.getElementById('username').value.trim();
+
+  // Validasi: HANYA huruf alfabet (A-Z a-z), tidak boleh kosong, angka, simbol, atau spasi
+  if (!usernameInput) {
+    alert('Masukkan username dulu ya!');
+    return;
+  }
+
+  if (!/^[A-Za-z]+$/.test(usernameInput)) {
+    alert('Username hanya boleh huruf alfabet saja (contoh: Andi, Budi, Citra). Tidak boleh pakai angka, simbol, spasi, atau karakter lain!');
+    return;
+  }
+
+  localStorage.setItem('g7kaih_username', usernameInput);
+  document.getElementById('welcomeTitle').textContent = `Selamat Datang, ${usernameInput}`;
+
+  const savedNama = localStorage.getItem('g7kaih_nama');
+  if (!savedNama || savedNama === '—' || usernameInput !== savedNama.split(' ')[0]) {
+    if (confirm(`Halo ${usernameInput}! Mau membuat profil baru?\n\nOK = Ya, buat profil baru\nCancel = Gunakan data profil lama`)) {
+      localStorage.removeItem('g7kaih_nama');
+      localStorage.removeItem('g7kaih_kelas');
+      document.getElementById('setupNama').value = usernameInput;
+      document.getElementById('firstTimeSetup').classList.remove('hidden');
+      document.getElementById('userInfo').classList.add('hidden');
+    }
+  }
+
+  showPage('home');
+  document.getElementById('rainSound').play().catch(() => {});
+  checkProfileAndShowSetup();
+}
+
+function handleLogout() {
+  if (confirm("Yakin ingin keluar?\n\nData jurnal & seluruh riwayat tetap tersimpan aman!")) {
+    localStorage.removeItem('g7kaih_username');
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    showPage('login');
+    document.getElementById('rainSound').pause();
+  }
+}
+
+document.getElementById('jurnalForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const formData = new FormData(this);
+  const entry = {
+    id: Date.now(),
+    nama: localStorage.getItem('g7kaih_nama') || '—',
+    kelas: localStorage.getItem('g7kaih_kelas') || '—',
+    tanggal: formData.get('tanggal'),
+    habits: []
+  };
+  habits.forEach(h => {
+    entry.habits.push({
+      name: h.name,
+      done: formData.get(h.check) === "on",
+      sebelum_jam: formData.get(h.sebelum) === "on",
+      time: formData.get(h.time) || "—",
+      ket: formData.get(h.ket) || "—"
+    });
+  });
+  let all = JSON.parse(localStorage.getItem('jurnalG7KAIH') || '[]');
+  all.unshift(entry);
+  localStorage.setItem('jurnalG7KAIH', JSON.stringify(all));
+  localStorage.setItem('jurnalG7KAIH_last', JSON.stringify(entry));
+  alert('Jurnal berhasil disimpan! ✓');
+  this.reset();
+  showPage('home');
+  loadLastEntry();
+});
+
+function loadLastEntry() {
+  const last = localStorage.getItem('jurnalG7KAIH_last');
+  if (!last) return;
+  const data = JSON.parse(last);
+  let html = `<p><strong>${data.nama}</strong> • ${data.tanggal}</p>`;
+  data.habits.forEach(h => {
+    html += `<p>${h.done ? '✓' : '✗'} ${h.name} • ${h.sebelum_jam ? '✅' : '❌'} sebelum jam • ${h.time} • ${h.ket}</p>`;
+  });
+  document.getElementById('lastSummary').innerHTML = html;
+  document.getElementById('lastEntry').classList.remove('hidden');
+}
+
+function loadHistory() {
+  const all = JSON.parse(localStorage.getItem('jurnalG7KAIH') || '[]');
+  const container = document.getElementById('historyList');
+  container.innerHTML = '';
+  if (all.length === 0) {
+    container.innerHTML = '<p style="text-align:center;">Belum ada jurnal yang disimpan nih... Yuk mulai hari ini! 💪</p>';
+    return;
+  }
+  container.innerHTML += `<h3 style="text-align:center; margin:2rem 0 1.5rem;">Riwayat Jurnal (${all.length} hari)</h3>`;
+  all.forEach(entry => {
+    const completed = entry.habits.filter(h => h.done).length;
+    const percent = Math.round((completed / 7) * 100);
+    const dateObj = new Date(entry.tanggal);
+    const formattedDate = dateObj.toLocaleDateString('id-ID', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+    let item = `
+      <div style="border-left:6px solid var(--primary); padding:1.8rem 2rem; margin:2rem 0; border-radius:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem; flex-wrap:wrap; gap:1rem;">
+          <h3 style="margin:0; font-size:1.35rem;">
+            ${formattedDate}
+          </h3>
+          <span style="background:${percent === 100 ? 'var(--success)' : percent >= 70 ? '#f39c12' : 'var(--danger)'};
+                       color:white; padding:8px 16px; border-radius:30px; font-size:0.95rem; font-weight:600;">
+            ${completed}/7 (${percent}%)
+          </span>
+        </div>
+        <p style="margin-bottom:1.2rem;">
+          <strong>${entry.nama}</strong> • ${entry.kelas}
+        </p>
+    `;
+    entry.habits.forEach(h => {
+      item += `
+        <div style="display:flex; align-items:center; margin:0.7rem 0; gap:12px;">
+          <span style="font-size:1.4rem; min-width:28px;">${h.done ? '✅' : '❌'}</span>
+          <span style="flex:1;">${h.name}</span>
+          <span style="min-width:100px;">${h.sebelum_jam ? '✅ sebelum jam' : '❌'}</span>
+          <span style="color:#ddd; min-width:80px;">${h.time}</span>
+          <span style="color:#ddd; font-style:italic;">${h.ket}</span>
+        </div>
+      `;
+    });
+    item += `
+      <div style="margin-top:1.5rem; text-align:center;">
+        <button class="btn" style="background:var(--warning);" onclick="editFromHistory(${entry.id})">Edit</button>
+        <button class="btn" style="background:var(--danger);" onclick="deleteFromHistory(${entry.id})">Hapus</button>
+      </div>
+    `;
+    item += '</div>';
+    container.innerHTML += item;
+  });
+}
+
+function clearHistory() {
+  if (confirm("Yakin ingin hapus SEMUA riwayat jurnal?\nIni tidak bisa dibatalkan!")) {
+    localStorage.removeItem('jurnalG7KAIH');
+    localStorage.removeItem('jurnalG7KAIH_last');
+    alert('Semua riwayat telah dihapus.');
+    showPage('home');
+  }
+}
+
+function createRain() {
+  const container = document.getElementById('rainContainer');
+  for(let i = 0; i < 120; i++) {
+    const drop = document.createElement('div');
+    drop.className = 'rain-drop';
+    drop.style.left = Math.random() * 100 + '%';
+    drop.style.animationDuration = (Math.random() * 1.5 + 1) + 's';
+    drop.style.animationDelay = Math.random() * 5 + 's';
+    drop.style.opacity = Math.random() * 0.4 + 0.4;
+    container.appendChild(drop);
+  }
+}
+
+function checkProfileAndShowSetup() {
+  const username = localStorage.getItem('g7kaih_username');
+  const nama = localStorage.getItem('g7kaih_nama');
+  if (username) {
+    if (!nama || nama === '—') {
+      document.getElementById('firstTimeSetup').classList.remove('hidden');
+      document.getElementById('userInfo').classList.add('hidden');
+    } else {
+      document.getElementById('displayNama').textContent = nama;
+      document.getElementById('displayKelas').textContent = localStorage.getItem('g7kaih_kelas') || '—';
+      document.getElementById('firstTimeSetup').classList.add('hidden');
+      document.getElementById('userInfo').classList.remove('hidden');
+      loadLastEntry();
+    }
+  }
+}
+
+function saveFirstData() {
+  const nama = document.getElementById('setupNama').value.trim();
+  const kelas = document.getElementById('setupKelas').value.trim();
+  if (!nama || !kelas) {
+    alert('Nama dan kelas wajib diisi ya!');
+    return;
+  }
+  localStorage.setItem('g7kaih_nama', nama);
+  localStorage.setItem('g7kaih_kelas', kelas);
+  document.getElementById('displayNama').textContent = nama;
+  document.getElementById('displayKelas').textContent = kelas;
+  document.getElementById('firstTimeSetup').classList.add('hidden');
+  document.getElementById('userInfo').classList.remove('hidden');
+  alert(`Profil berhasil disimpan!\nSelamat melanjutkan perjalanan hebatmu, ${nama}! 🌟`);
+  loadLastEntry();
+}
+
+function editFromHistory(id) {
+  const all = JSON.parse(localStorage.getItem('jurnalG7KAIH') || '[]');
+  const entry = all.find(e => e.id === id);
+  if (!entry) {
+    alert('Data jurnal tidak ditemukan.');
+    return;
+  }
+  document.getElementById('inputTanggal').value = entry.tanggal;
+  const habitMap = {
+    "Bangun Pagi": { check: "bangun_pagi", sebelum: "sebelum_jam_bangun", time: "jam_bangun", ket: "ket_bangun" },
+    "Beribadah": { check: "ibadah", sebelum: "sebelum_jam_ibadah", time: "jam_ibadah", ket: "ket_ibadah" },
+    "Berolahraga": { check: "olahraga", sebelum: "sebelum_jam_olahraga", time: "jam_olahraga", ket: "ket_olahraga" },
+    "Makan Sehat & Bergizi": { check: "makan_sehat", sebelum: "sebelum_jam_makan", time: "jam_makan", ket: "ket_makan" },
+    "Gemar Belajar": { check: "belajar", sebelum: "sebelum_jam_belajar", time: "jam_belajar", ket: "ket_belajar" },
+    "Bermasyarakat": { check: "masyarakat", sebelum: "sebelum_jam_masyarakat", time: "jam_masyarakat", ket: "ket_masyarakat" },
+    "Tidur Cepat": { check: "tidur_cepat", sebelum: "sebelum_jam_tidur", time: "jam_tidur", ket: "ket_tidur" }
+  };
+  entry.habits.forEach(habit => {
+    const fields = habitMap[habit.name];
+    if (fields) {
+      const checkboxDone = document.querySelector(`input[name="${fields.check}"]`);
+      const checkboxSebelum = document.querySelector(`input[name="${fields.sebelum}"]`);
+      const timeInput = document.querySelector(`input[name="${fields.time}"]`);
+      const ketTextarea = document.querySelector(`textarea[name="${fields.ket}"]`);
+      if (checkboxDone) checkboxDone.checked = habit.done;
+      if (checkboxSebelum) checkboxSebelum.checked = habit.sebelum_jam;
+      if (timeInput) timeInput.value = habit.time === "—" ? "" : habit.time;
+      if (ketTextarea) ketTextarea.value = habit.ket === "—" ? "" : habit.ket;
+    }
+  });
+  showPage('jurnal');
+  alert('Data jurnal ini sudah dimuat untuk diedit!\nUbah sesukamu lalu simpan lagi (akan jadi entri baru). 📝');
+}
+
+function deleteFromHistory(id) {
+  if (!confirm("Yakin ingin hapus jurnal ini?\nIni tidak bisa dibatalkan!")) return;
+  let all = JSON.parse(localStorage.getItem('jurnalG7KAIH') || '[]');
+  all = all.filter(e => e.id !== id);
+  localStorage.setItem('jurnalG7KAIH', JSON.stringify(all));
+  const last = JSON.parse(localStorage.getItem('jurnalG7KAIH_last') || '{}');
+  if (last.id === id) {
+    localStorage.removeItem('jurnalG7KAIH_last');
+  }
+  alert('Jurnal berhasil dihapus!');
+  loadHistory();
+}
+
+window.addEventListener('load', () => {
+  createRain();
+  document.getElementById('username')?.focus();
+  const savedUsername = localStorage.getItem('g7kaih_username');
+  if (savedUsername) {
+    document.getElementById('username').value = savedUsername;
+    document.getElementById('welcomeTitle').textContent = `Selamat Datang, ${savedUsername}`;
+    showPage('home');
+    checkProfileAndShowSetup();
+  }
+  document.body.addEventListener('click', () => {
+    document.getElementById('rainSound').play().catch(() => {});
+  }, { once: true });
+});
+</script>
+</body>
+</html>
